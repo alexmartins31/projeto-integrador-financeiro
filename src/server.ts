@@ -4,8 +4,13 @@ import { authRoutes } from "./routes/auth.routes";
 import { sqlite } from "./db";
 import crypto from "crypto";
 import bcrypt from "bcrypt";
+import cors from "@fastify/cors";
 
 const app = Fastify({ logger: true });
+
+await app.register(cors, {
+  origin: "*"
+});
 
 // 🔹 CRIA TABELAS PRIMEIRO
 sqlite.exec(`
@@ -56,4 +61,5 @@ app.get("/", async () => {
 app.listen({ port: 3000 }, () => {
   console.log("Servidor rodando 🚀");
 });
+
 

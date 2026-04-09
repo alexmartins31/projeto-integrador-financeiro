@@ -2,15 +2,13 @@ import { db } from "../db";
 import { transacoes } from "../models/transacao.model";
 import crypto from "crypto";
 import { eq } from "drizzle-orm";
- 
+
 export async function criarTransacao(data: {
   tipo: string;
   valor: number;
   motivo: string;
   data: string;
-  usuario_id: string;
 }) {
-
   const nova = {
     id: crypto.randomUUID(),
     ...data,
@@ -22,11 +20,11 @@ export async function criarTransacao(data: {
   return nova;
 }
 
-export async function listarTransacoes(usuarioId: string){
-    return db.select().from(transacoes);
+export async function listarTransacoes() {
+  return db.select().from(transacoes);
 }
-    
-export async function resumoFinanceiro(usuarioId: string) {
+
+export async function resumoFinanceiro() {
   const todas = await db.select().from(transacoes);
 
   const totalEntradas = todas
@@ -38,9 +36,23 @@ export async function resumoFinanceiro(usuarioId: string) {
     .reduce((acc, t) => acc + Number(t.valor), 0);
 
   return {
-    totalEntradas,
-    totalSaidas,
+    entradas: totalEntradas,
+    saidas: totalSaidas,
     saldo: totalEntradas - totalSaidas
   };
 }
 
+export async function atualizarTransacao(id: string, data: any) {
+  await db
+    .update(transacoes)
+    .set(data)
+    .where(eq(transacoes.id, id));
+
+  return { id, ...data };
+}
+
+export async function deletarTransacao(id: string) {
+  await db
+    .delete(transacoes)
+    .where(eq(transacoes.id, id));
+}
